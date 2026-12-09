@@ -618,25 +618,25 @@ export function getCodeLinesForAlgorithm(
       id: 'hyper_alpha',
       code: `alpha, gamma = ${params.alpha.toFixed(2)}, ${params.gamma.toFixed(2)}  # 學習率與折扣因子`,
       phase: null,
-      explanation: '設定每次 Bellman 更新的步長 (α) 與未來獎勵權重 (γ)。',
+      explanation: '設定步長 (α) 與獎勵權重 (γ)。',
     },
     {
       id: 'hyper_eps',
       code: `epsilon, eps_decay = ${params.initialEpsilon.toFixed(2)}, ${params.epsilonDecay.toFixed(3)}`,
       phase: null,
-      explanation: '設定初始探索率 ε 與每回合後的衰減係數。',
+      explanation: '設定探索率 ε 與衰減係數。',
     },
     {
       id: 'loop_ep',
       code: `for episode in range(num_episodes):`,
       phase: 'init',
-      explanation: `開始新的訓練回合（環境：${envName}）。`,
+      explanation: `開始回合（環境：${envName}）。`,
     },
     {
       id: 'reset_env',
       code: `  state = env.reset()`,
       phase: 'init',
-      explanation: '將代理人重設回起點狀態，並清空回合累積獎勵。',
+      explanation: '重設狀態並歸零回合獎勵。',
     },
   ];
 
@@ -645,7 +645,7 @@ export function getCodeLinesForAlgorithm(
       id: 'sarsa_init_action',
       code: `  action = epsilon_greedy(Q[state], epsilon)`,
       phase: 'select_action',
-      explanation: 'SARSA 在回合開始先依當前 ε-Greedy 策略選出第一個動作 a。',
+      explanation: 'SARSA 依 ε-Greedy 選出動作 a。',
     });
   }
 
@@ -653,7 +653,7 @@ export function getCodeLinesForAlgorithm(
     id: 'while_done',
     code: `  while not done:`,
     phase: null,
-    explanation: '持續與環境互動直到抵達終點、觸發失敗或達到步數上限。',
+    explanation: '執行互動直到抵達終點、失敗或達步數上限。',
   });
 
   if (algorithm !== 'sarsa') {
@@ -661,7 +661,7 @@ export function getCodeLinesForAlgorithm(
       id: 'select_action',
       code: `    action = epsilon_greedy(Q[state], epsilon)`,
       phase: 'select_action',
-      explanation: '以機率 ε 隨機探索新路線，或以機率 1-ε 選擇目前 Q 值最高的最佳動作。',
+      explanation: '以機率 ε 探索，或以 1-ε 選擇 Q 值動作。',
     });
   }
 
@@ -669,7 +669,7 @@ export function getCodeLinesForAlgorithm(
     id: 'env_step',
     code: `    next_state, reward, done = env.step(action)`,
     phase: 'env_step',
-    explanation: '執行動作並從環境獲得下一個狀態 s′、即時獎勵 r 與結束訊號。',
+    explanation: '執行動作取得狀態 s′、獎勵 r 與結束訊號。',
   });
 
   if (algorithm === 'qlearning') {
@@ -677,33 +677,33 @@ export function getCodeLinesForAlgorithm(
       id: 'td_target_q',
       code: `    td_target = reward + gamma * np.max(Q[next_state]) * (1 - done)`,
       phase: 'td_target',
-      explanation: 'Off-Policy 核心：假設下一步採取最優動作 max Q(s′, a′) 計算目標價值。',
+      explanation: 'Off-Policy：以 max Q(s′, a′) 計算目標值。',
     });
   } else if (algorithm === 'sarsa') {
     lines.push({
       id: 'sarsa_next_act',
       code: `    next_action = epsilon_greedy(Q[next_state], epsilon)`,
       phase: 'select_action',
-      explanation: 'On-Policy 核心：實際用相同 ε-Greedy 策略選出下一步動作 a′。',
+      explanation: 'On-Policy：依 ε-Greedy 選出動作 a′。',
     });
     lines.push({
       id: 'td_target_sarsa',
       code: `    td_target = reward + gamma * Q[next_state][next_action] * (1 - done)`,
       phase: 'td_target',
-      explanation: '使用實際將執行的 Q(s′, a′) 計算目標，因此會避開探索時易墜落的懸崖邊緣。',
+      explanation: '使用 Q(s′, a′) 計算目標，避開懸崖邊緣。',
     });
   } else {
     lines.push({
       id: 'expected_val',
       code: `    exp_q = expected_policy_value(Q[next_state], epsilon)`,
       phase: 'td_target',
-      explanation: '計算 ε-Greedy 策略下所有動作的期望價值 Σ π(a′|s′) Q(s′, a′)。',
+      explanation: '計算動作期望值 Σ π(a′|s′) Q(s′, a′)。',
     });
     lines.push({
       id: 'td_target_exp',
       code: `    td_target = reward + gamma * exp_q * (1 - done)`,
       phase: 'td_target',
-      explanation: '結合期望價值大幅降低 SARSA 的隨機採樣變異數。',
+      explanation: '以期望值降低採樣變異數。',
     });
   }
 
@@ -711,14 +711,14 @@ export function getCodeLinesForAlgorithm(
     id: 'td_error',
     code: `    td_error = td_target - Q[state][action]`,
     phase: 'q_update',
-    explanation: '計算時序差分誤差 (TD Error δ)：目標期望與目前估計值的落差。',
+    explanation: '計算時序差分誤差：目標值與估計值差額。',
   });
 
   lines.push({
     id: 'q_update',
     code: `    Q[state][action] += alpha * td_error`,
     phase: 'q_update',
-    explanation: '依學習率 α 更新 Q(s, a)，讓估計值逐步朝真實回報收斂。',
+    explanation: '依 α 更新 Q(s, a) 使其收斂。',
   });
 
   if (algorithm === 'sarsa') {
@@ -726,14 +726,14 @@ export function getCodeLinesForAlgorithm(
       id: 'sarsa_advance',
       code: `    state, action = next_state, next_action`,
       phase: 'env_step',
-      explanation: '同步推進狀態與已選定的下一步動作 a′。',
+      explanation: '更新狀態與動作 a′。',
     });
   } else {
     lines.push({
       id: 'advance_state',
       code: `    state = next_state`,
       phase: 'env_step',
-      explanation: '推進至新狀態 s′ 準備下一輪決策。',
+      explanation: '更新狀態至 s′。',
     });
   }
 
@@ -741,7 +741,7 @@ export function getCodeLinesForAlgorithm(
     id: 'decay_eps',
     code: `  epsilon = max(${params.epsilonMin.toFixed(2)}, epsilon * eps_decay)`,
     phase: 'decay',
-    explanation: '回合結束後衰減探索率 ε，讓模型後期專注利用已學到的最優策略。',
+    explanation: '回合結束衰減探索率 ε。',
   });
 
   return lines.map((item, idx) => ({
@@ -761,7 +761,7 @@ export function generateStandalonePythonScript(
 
   return `import numpy as np
 
-# RL Studio 匯出訓練腳本 (${algorithm.toUpperCase()} / ${envId})
+# 匯出訓練腳本 (${algorithm.toUpperCase()} / ${envId})
 def epsilon_greedy(q_row, epsilon):
     if np.random.random() < epsilon:
         return np.random.randint(len(q_row))
@@ -774,7 +774,7 @@ def expected_policy_value(q_row, epsilon):
     probs[best_idx] += 1.0 - epsilon
     return float(np.dot(probs, q_row))
 
-# 根據目前實驗室參數產生的核心訓練迴圈：
+# 訓練迴圈：
 num_episodes = 500
 ${codeLines}
 `;

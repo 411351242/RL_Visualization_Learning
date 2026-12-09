@@ -14,9 +14,9 @@ interface ParameterDeckProps {
 }
 
 const ENV_OPTIONS: { id: EnvironmentId; label: string }[] = [
-  { id: 'classic_maze', label: '經典迷宮' },
-  { id: 'cliff_walking', label: '懸崖漫步' },
-  { id: 'cartpole', label: '倒立擺平衡' },
+  { id: 'classic_maze', label: '迷宮' },
+  { id: 'cliff_walking', label: '懸崖' },
+  { id: 'cartpole', label: '倒立擺' },
 ];
 
 const ALGO_OPTIONS: { id: AlgorithmId; label: string }[] = [
@@ -36,17 +36,17 @@ export function ParameterDeck({
 }: ParameterDeckProps) {
   return (
     <section
-      aria-label="模型與超參數設定"
-      className="rounded-xl border border-slate-200 bg-white p-3"
+      aria-label="參數設定"
+      className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-        <h2 className="font-display text-sm font-semibold text-slate-900">
-          環境與超參數設定
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
+        <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+          環境與參數
         </h2>
         <button
           type="button"
           onClick={onRestoreDefaults}
-          className="text-xs font-medium text-sky-700 hover:text-sky-800 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0"
+          className="text-xs font-medium text-sky-700 hover:text-sky-800 hover:underline underline-offset-4 dark:text-sky-400 dark:hover:text-sky-300 cursor-pointer whitespace-nowrap shrink-0"
         >
           還原預設值
         </button>
@@ -55,13 +55,13 @@ export function ParameterDeck({
       {/* Environment & Algorithm Selectors */}
       <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-[0.9fr_1.1fr]">
         <div className="min-w-0">
-          <span className="block text-[11px] font-medium text-slate-600 mb-1">
-            訓練環境
+          <span className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+            環境
           </span>
           <div
             role="group"
-            aria-label="訓練環境選擇"
-            className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5"
+            aria-label="環境選擇"
+            className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800"
           >
             {ENV_OPTIONS.map((opt) => (
               <button
@@ -71,8 +71,8 @@ export function ParameterDeck({
                 data-testid={`env-btn-${opt.id}`}
                 className={`flex-auto min-w-0 rounded-md px-1.5 py-1 text-center transition-colors cursor-pointer ${
                   envId === opt.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <span className="block text-[11px] font-semibold whitespace-nowrap">
@@ -84,13 +84,13 @@ export function ParameterDeck({
         </div>
 
         <div className="min-w-0">
-          <span className="block text-[11px] font-medium text-slate-600 mb-1">
+          <span className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
             演算法
           </span>
           <div
             role="group"
-            aria-label="強化學習演算法選擇"
-            className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5"
+            aria-label="演算法選擇"
+            className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800"
           >
             {ALGO_OPTIONS.map((opt) => (
               <button
@@ -100,8 +100,8 @@ export function ParameterDeck({
                 data-testid={`algo-btn-${opt.id}`}
                 className={`flex-auto min-w-0 rounded-md px-1.5 py-1 text-center transition-colors cursor-pointer ${
                   algorithm === opt.id
-                    ? 'bg-white text-sky-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-700 dark:text-sky-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <span className="block text-[11px] font-semibold whitespace-nowrap">
@@ -113,16 +113,16 @@ export function ParameterDeck({
         </div>
       </div>
 
-      {/* Compact Hyperparameter Sliders */}
+      {/* Hyperparameter Sliders */}
       <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
-            <label htmlFor="slider-alpha" className="font-medium text-slate-700">
+            <label htmlFor="slider-alpha" className="font-medium text-slate-700 dark:text-slate-300">
               學習率 α
             </label>
             <span
               data-testid="val-alpha"
-              className="font-mono font-semibold text-slate-900 tabular-nums"
+              className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums"
             >
               {params.alpha.toFixed(2)}
             </span>
@@ -141,12 +141,12 @@ export function ParameterDeck({
 
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
-            <label htmlFor="slider-gamma" className="font-medium text-slate-700">
+            <label htmlFor="slider-gamma" className="font-medium text-slate-700 dark:text-slate-300">
               折扣因子 γ
             </label>
             <span
               data-testid="val-gamma"
-              className="font-mono font-semibold text-slate-900 tabular-nums"
+              className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums"
             >
               {params.gamma.toFixed(2)}
             </span>
@@ -165,12 +165,12 @@ export function ParameterDeck({
 
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
-            <label htmlFor="slider-epsilon" className="font-medium text-slate-700">
-              初始探索率 ε₀
+            <label htmlFor="slider-epsilon" className="font-medium text-slate-700 dark:text-slate-300">
+              探索率 ε₀
             </label>
             <span
               data-testid="val-epsilon"
-              className="font-mono font-semibold text-slate-900 tabular-nums"
+              className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums"
             >
               {params.initialEpsilon.toFixed(2)}
             </span>
@@ -191,10 +191,10 @@ export function ParameterDeck({
 
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
-            <label htmlFor="slider-decay" className="font-medium text-slate-700">
-              探索衰減率
+            <label htmlFor="slider-decay" className="font-medium text-slate-700 dark:text-slate-300">
+              衰減率
             </label>
-            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+            <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
               {params.epsilonDecay.toFixed(3)}
             </span>
           </div>
@@ -215,10 +215,10 @@ export function ParameterDeck({
         {envId !== 'cartpole' && (
           <div>
             <div className="flex items-center justify-between text-xs mb-1">
-              <label htmlFor="slider-penalty" className="font-medium text-slate-700">
-                每步懲罰
+              <label htmlFor="slider-penalty" className="font-medium text-slate-700 dark:text-slate-300">
+                步懲罰
               </label>
-              <span className="font-mono font-semibold text-slate-900 tabular-nums">
+              <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                 {params.stepPenalty.toFixed(2)}
               </span>
             </div>
@@ -239,10 +239,10 @@ export function ParameterDeck({
 
         <div>
           <div className="flex items-center justify-between text-xs mb-1">
-            <label htmlFor="slider-maxsteps" className="font-medium text-slate-700">
-              單回步數上限
+            <label htmlFor="slider-maxsteps" className="font-medium text-slate-700 dark:text-slate-300">
+              步數上限
             </label>
-            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+            <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
               {params.maxStepsPerEpisode} 步
             </span>
           </div>

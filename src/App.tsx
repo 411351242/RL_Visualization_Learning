@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { CodeSyncPanel } from './components/CodeSyncPanel';
 import { ConceptsSection } from './components/ConceptsSection';
 import { ExportDeployModal } from './components/ExportDeployModal';
-import { Header } from './components/Header';
 import { MetricsCharts } from './components/MetricsCharts';
 import { ModelWeightsVisualizer } from './components/ModelWeightsVisualizer';
 import { ParameterDeck } from './components/ParameterDeck';
@@ -45,6 +45,21 @@ export default function App() {
   const [showPolicy, setShowPolicy] = useState(true);
   const [activePhase, setActivePhase] = useState<CodePhase>('init');
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('rl-theme') === 'dark';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+      window.localStorage.setItem('rl-theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      window.localStorage.setItem('rl-theme', 'light');
+    }
+  }, [isDark]);
 
   const paramsRef = useRef(params);
   paramsRef.current = params;
@@ -257,45 +272,43 @@ export default function App() {
   );
 
   return (
-    <div id="top" className="min-h-screen bg-slate-50 text-slate-900">
-      <Header onOpenExportModal={() => setIsExportOpen(true)} />
-
+    <div id="top" className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <main className="mx-auto w-full max-w-[1920px] space-y-2.5 px-2.5 py-2.5 sm:px-4 sm:py-3 lg:px-5">
-        {/* Compact Single-Row Workspace Header */}
+        {/* Workspace Header */}
         <section
-          aria-label="實驗室快速切換"
+          aria-label="環境預設切換"
           className="flex flex-wrap items-center justify-between gap-2"
         >
-          <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            強化學習視覺化訓練與即時互動分析
+          <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            強化學習訓練與分析
           </h1>
 
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => handleLoadPreset('classic_maze', 'qlearning')}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              經典迷宮 Q-Learning
+              迷宮 Q-Learning
             </button>
             <button
               type="button"
               onClick={() => handleLoadPreset('cliff_walking', 'sarsa')}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              懸崖漫步 SARSA
+              懸崖 SARSA
             </button>
             <button
               type="button"
               onClick={() => handleLoadPreset('cartpole', 'qlearning')}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              倒立擺平衡
+              倒立擺
             </button>
           </div>
         </section>
 
-        {/* Adaptive Multi-Display Workbench: 1-col mobile, 2-col laptop/zoomed, 3-col wide */}
+        {/* Adaptive Multi-Display Workbench */}
         <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-12 lg:gap-3">
           <div className="min-w-0 space-y-2.5 lg:col-span-6 2xl:col-span-4">
             <SimulatorStage
@@ -341,28 +354,37 @@ export default function App() {
             <ModelWeightsVisualizer sim={sim} />
           </div>
 
-          {/* Charts sit below on standard desktop/tablet and dock as 3rd column on 2xl wide screens */}
           <div className="min-w-0 lg:col-span-12 2xl:col-span-4">
             <MetricsCharts history={sim.history} envId={envId} />
           </div>
         </div>
 
-        {/* Algorithm Comparison */}
         <ConceptsSection onLoadPreset={handleLoadPreset} />
       </main>
 
-      <footer className="mt-4 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center justify-between gap-3 px-3 py-2.5 text-xs text-slate-500 sm:px-4 lg:px-5">
-          <span>強化學習視覺化實驗室</span>
+      <footer className="mt-4 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center justify-between gap-3 pl-3 pr-16 py-2.5 text-xs text-slate-500 dark:text-slate-400 sm:pl-4 lg:pl-5">
+          <span>強化學習實驗室</span>
           <button
             type="button"
             onClick={() => setIsExportOpen(true)}
-            className="font-medium text-sky-700 hover:underline underline-offset-4 cursor-pointer"
+            className="font-medium text-sky-700 hover:underline underline-offset-4 dark:text-sky-400 cursor-pointer"
           >
-            匯出訓練程式與部署指南
+            匯出程式與部署
           </button>
         </div>
       </footer>
+
+      <button
+        type="button"
+        data-testid="theme-toggle-btn"
+        onClick={() => setIsDark((prev) => !prev)}
+        aria-label={isDark ? '切換淺色模式' : '切換深色模式'}
+        title={isDark ? '切換淺色模式' : '切換深色模式'}
+        className="fixed bottom-4 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+      >
+        {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+      </button>
 
       <ExportDeployModal
         isOpen={isExportOpen}

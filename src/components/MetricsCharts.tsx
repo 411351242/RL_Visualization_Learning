@@ -43,12 +43,12 @@ function InteractiveLineChart({
     return (
       <div
         data-testid={testId}
-        className="flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3"
+        className="flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
       >
-        <h3 className="font-display text-sm font-semibold text-slate-900">
+        <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
           {title}
         </h3>
-        <div className="mt-2 flex h-[108px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 text-center text-xs text-slate-500">
+        <div className="mt-2 flex h-[108px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-400">
           {emptyText}
         </div>
       </div>
@@ -106,13 +106,13 @@ function InteractiveLineChart({
   return (
     <div
       data-testid={testId}
-      className="min-w-0 rounded-xl border border-slate-200 bg-white p-3"
+      className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-sm font-semibold text-slate-900">
+        <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
           {title}
         </h3>
-        <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+        <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
           第 {activePoint.episode} 回
         </span>
       </div>
@@ -120,14 +120,14 @@ function InteractiveLineChart({
       {/* Legend + Active Readout */}
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] tabular-nums">
         {series.map((s) => (
-          <div key={s.label} className="flex items-center gap-1.5 text-slate-700">
+          <div key={s.label} className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
             <span
               aria-hidden="true"
               className="inline-block h-2 w-2.5 rounded-xs"
               style={{ backgroundColor: s.color }}
             />
             <span>{s.label}：</span>
-            <strong className="font-mono font-semibold text-slate-900">
+            <strong className="font-mono font-semibold text-slate-900 dark:text-slate-100">
               {valueFormatter(s.accessor(activePoint))}
             </strong>
           </div>
@@ -153,14 +153,14 @@ function InteractiveLineChart({
                 y1={y}
                 x2={padL + plotW}
                 y2={y}
-                stroke="#f1f5f9"
+                className="stroke-slate-100 dark:stroke-slate-800"
                 strokeWidth="1"
               />
               <text
                 x={padL - 5}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-slate-400 font-mono text-[10px]"
+                className="fill-slate-400 dark:fill-slate-500 font-mono text-[10px]"
               >
                 {valueFormatter(val)}
               </text>
@@ -174,7 +174,7 @@ function InteractiveLineChart({
             y1={zeroY}
             x2={padL + plotW}
             y2={zeroY}
-            stroke="#cbd5e1"
+            className="stroke-slate-300 dark:stroke-slate-700"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -184,7 +184,7 @@ function InteractiveLineChart({
           x={padL}
           y={height - 4}
           textAnchor="start"
-          className="fill-slate-400 font-mono text-[10px]"
+          className="fill-slate-400 dark:fill-slate-500 font-mono text-[10px]"
         >
           第 {data[0].episode} 回
         </text>
@@ -192,7 +192,7 @@ function InteractiveLineChart({
           x={padL + plotW}
           y={height - 4}
           textAnchor="end"
-          className="fill-slate-400 font-mono text-[10px]"
+          className="fill-slate-400 dark:fill-slate-500 font-mono text-[10px]"
         >
           第 {data[data.length - 1].episode} 回
         </text>
@@ -228,7 +228,7 @@ function InteractiveLineChart({
             cy={getY(s.accessor(activePoint))}
             r="3"
             fill={s.color}
-            stroke="#ffffff"
+            className="stroke-white dark:stroke-slate-900"
             strokeWidth="1.5"
           />
         ))}
@@ -245,35 +245,35 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
     recentWindow > 0 ? Math.round((recentSuccessCount / recentWindow) * 100) : 0;
 
   return (
-    <section id="charts" aria-label="訓練收斂視覺化圖表" className="space-y-2">
+    <section id="charts" aria-label="訓練圖表" className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-sm sm:text-base font-semibold text-slate-900">
-          訓練收斂數據圖表
+        <h2 className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
+          訓練圖表
         </h2>
 
         {latest && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs text-slate-600 tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 tabular-nums">
             <span>
               已完成：
-              <strong className="font-semibold text-slate-900">
+              <strong className="font-semibold text-slate-900 dark:text-slate-100">
                 {history.length} 回合
               </strong>
             </span>
-            <span aria-hidden="true" className="text-slate-300">
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
               ·
             </span>
             <span>
               近 {recentWindow} 回成功率：
-              <strong className="font-semibold text-emerald-700">
+              <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
                 {successRate}%
               </strong>
             </span>
-            <span aria-hidden="true" className="text-slate-300">
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
               ·
             </span>
             <span>
               平均獎勵：
-              <strong className="font-semibold text-sky-700">
+              <strong className="font-semibold text-sky-700 dark:text-sky-400">
                 {latest.movingAvgReward.toFixed(2)}
               </strong>
             </span>
@@ -284,9 +284,9 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3 2xl:grid-cols-1">
         <InteractiveLineChart
           testId="chart-reward"
-          title="回合累積獎勵"
+          title="回合獎勵"
           data={history}
-          emptyText="完成第 1 回合後繪製獎勵曲線"
+          emptyText="完成第 1 回合後顯示"
           valueFormatter={(v) => v.toFixed(1)}
           series={[
             {
@@ -296,7 +296,7 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
               accessor: (m) => m.totalReward,
             },
             {
-              label: '移動平均',
+              label: '平均線',
               color: '#0284c7',
               accessor: (m) => m.movingAvgReward,
             },
@@ -305,9 +305,9 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
 
         <InteractiveLineChart
           testId="chart-steps"
-          title={envId === 'cartpole' ? '每回合存活步數' : '每回合探索步數'}
+          title={envId === 'cartpole' ? '存活步數' : '回合步數'}
           data={history}
-          emptyText="完成第 1 回合後顯示步數趨勢"
+          emptyText="完成第 1 回合後顯示"
           valueFormatter={(v) => Math.round(v).toString()}
           series={[
             {
@@ -320,9 +320,9 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
 
         <InteractiveLineChart
           testId="chart-td-epsilon"
-          title="探索率 ε 與平均誤差"
+          title="探索率 ε 與誤差"
           data={history}
-          emptyText="完成第 1 回合後顯示收斂誤差"
+          emptyText="完成第 1 回合後顯示"
           valueFormatter={(v) => v.toFixed(2)}
           series={[
             {
@@ -332,7 +332,7 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
               accessor: (m) => m.epsilon,
             },
             {
-              label: '平均誤差',
+              label: '誤差',
               color: '#dc2626',
               accessor: (m) => m.avgTdError,
             },

@@ -77,39 +77,39 @@ git push -u origin main`;
       aria-labelledby="export-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
           <div>
             <h2
               id="export-modal-title"
-              className="font-display text-lg font-semibold text-slate-900"
+              className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100"
             >
-              模型匯出與 GitHub Pages 公開部署
+              匯出與 GitHub Pages 部署
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              將目前參數與訓練結果匯出，或直接透過內建 GitHub Actions 發布為公開網站
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              匯出參數與結果，或透過 GitHub Actions 發布網站
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="關閉視窗"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Modal Tabs */}
-        <div className="border-b border-slate-200 bg-slate-50 px-6 py-2">
-          <div className="inline-flex rounded-lg bg-slate-200/70 p-1">
+        <div className="border-b border-slate-200 bg-slate-50 px-6 py-2 dark:border-slate-800 dark:bg-slate-950">
+          <div className="inline-flex rounded-lg bg-slate-200/70 p-1 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => setActiveTab('export')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'export'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               匯出程式與模型
@@ -119,8 +119,8 @@ git push -u origin main`;
               onClick={() => setActiveTab('deploy')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'deploy'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               GitHub 部署指南
@@ -131,10 +131,10 @@ git push -u origin main`;
         <div className="max-h-[70vh] overflow-y-auto p-6">
           {activeTab === 'export' ? (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
                 <span>
-                  目前設定：{sim.algorithm.toUpperCase()} · {sim.envId} · 已學習{' '}
-                  <strong className="font-semibold text-slate-900">
+                  設定：{sim.algorithm.toUpperCase()} · {sim.envId} · 已學{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-slate-100">
                     {Object.keys(sim.qTable).length}
                   </strong>{' '}
                   個狀態
@@ -143,7 +143,7 @@ git push -u origin main`;
                   <button
                     type="button"
                     onClick={() => handleCopy('py', pythonScript)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
                   >
                     {copiedId === 'py' ? (
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -169,7 +169,7 @@ git push -u origin main`;
                   <button
                     type="button"
                     onClick={handleDownloadModelJson}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>下載 Q-Table JSON</span>
@@ -177,33 +177,33 @@ git push -u origin main`;
                 </div>
               </div>
 
-              <pre className="overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
+              <pre className="overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100 dark:bg-slate-950 dark:ring-1 dark:ring-slate-800">
                 {pythonScript}
               </pre>
             </div>
           ) : (
-            <div className="space-y-4 text-sm text-slate-700">
+            <div className="space-y-4 text-sm text-slate-700 dark:text-slate-300">
               <p className="leading-relaxed">
-                本專案已內建{' '}
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-900">
+                專案包含{' '}
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                   .github/workflows/deploy.yml
                 </code>{' '}
-                自動化部署流程，並已設定相對路徑建置（
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-900">
+                部署設定與路徑設定（
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                   base: &apos;./&apos;
                 </code>
-                ），可無痛發布於 GitHub Pages 子路徑或自訂網域。
+                ），可發布於 GitHub Pages 或網域。
               </p>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-900">
+                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                     步驟 1：推送專案至 GitHub Repository
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy('git', gitCommands)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:underline dark:text-sky-400 cursor-pointer"
                   >
                     {copiedId === 'git' ? (
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -213,20 +213,20 @@ git push -u origin main`;
                     <span>{copiedId === 'git' ? '已複製指令' : '複製指令'}</span>
                   </button>
                 </div>
-                <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3.5 font-mono text-xs leading-relaxed text-slate-100">
+                <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3.5 font-mono text-xs leading-relaxed text-slate-100 dark:bg-slate-950 dark:ring-1 dark:ring-slate-800">
                   {gitCommands}
                 </pre>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 space-y-1.5">
-                <div className="font-semibold text-slate-900">
-                  步驟 2：啟用 GitHub Pages 自動建置
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 space-y-1.5">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">
+                  步驟 2：啟用 GitHub Pages
                 </div>
                 <p>
                   前往 GitHub Repository 的 <strong>Settings → Pages</strong>，在{' '}
                   <strong>Build and deployment → Source</strong> 選擇{' '}
-                  <strong>GitHub Actions</strong>。每次推送至{' '}
-                  <code className="font-mono">main</code> 分支時，網站將自動建置並產生公開分享連結。
+                  <strong>GitHub Actions</strong>。推送至{' '}
+                  <code className="font-mono">main</code> 分支時會建置並產生連結。
                 </p>
               </div>
             </div>

@@ -61,8 +61,8 @@ export function createClassicMazeConfig(): GridEnvironmentConfig {
 
   return {
     id: 'classic_maze',
-    name: '經典迷宮尋路',
-    subtitle: '6×6 互動網格 · 可點擊繪製牆壁、陷阱與獎勵金幣',
+    name: '迷宮尋路',
+    subtitle: '6×6 網格 · 點擊編輯牆壁、陷阱與金幣',
     rows,
     cols,
     cells,
@@ -91,8 +91,8 @@ export function createCliffWalkingConfig(): GridEnvironmentConfig {
 
   return {
     id: 'cliff_walking',
-    name: '懸崖漫步 (Cliff Walking)',
-    subtitle: '4×12 經典對照環境 · 比較 Q-Learning 冒險走邊緣與 SARSA 保守繞行',
+    name: '懸崖漫步',
+    subtitle: '4×12 網格 · 對照 Q-Learning 與 SARSA 路徑',
     rows,
     cols,
     cells,
