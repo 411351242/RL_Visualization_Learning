@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { ArrowLeftRight, Moon, Sun } from 'lucide-react';
 import { CodeSyncPanel } from './components/CodeSyncPanel';
 import { ConceptsSection } from './components/ConceptsSection';
 import { ExportDeployModal } from './components/ExportDeployModal';
@@ -44,6 +44,7 @@ export default function App() {
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [showPolicy, setShowPolicy] = useState(true);
   const [activePhase, setActivePhase] = useState<CodePhase>('init');
+  const [activePage, setActivePage] = useState<'training' | 'other'>('training');
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -271,45 +272,61 @@ export default function App() {
     []
   );
 
+  const handleTogglePage = useCallback(() => {
+    setIsRunning(false);
+    setActivePage((prev) => (prev === 'training' ? 'other' : 'training'));
+  }, []);
+
   return (
     <div id="top" className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <main className="mx-auto w-full max-w-[1920px] space-y-2.5 px-2.5 py-2.5 sm:px-4 sm:py-3 lg:px-5">
         {/* Workspace Header */}
         <section
-          aria-label="環境預設切換"
+          aria-label="頁面與環境切換"
           className="flex flex-wrap items-center justify-between gap-2"
         >
-          <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            強化學習訓練與分析
-          </h1>
+          <button
+            type="button"
+            data-testid="page-switch-btn"
+            onClick={handleTogglePage}
+            aria-label={activePage === 'training' ? '切換到另一頁' : '返回訓練與分析'}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 shadow-xs hover:border-sky-300 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <span>{activePage === 'training' ? '強化學習訓練與分析' : '返回訓練與分析'}</span>
+            <ArrowLeftRight className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+          </button>
 
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleLoadPreset('classic_maze', 'qlearning')}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              迷宮 Q-Learning
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLoadPreset('cliff_walking', 'sarsa')}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              懸崖 SARSA
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLoadPreset('cartpole', 'qlearning')}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              倒立擺
-            </button>
-          </div>
+          {activePage === 'training' && (
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleLoadPreset('classic_maze', 'qlearning')}
+                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                迷宮 Q-Learning
+              </button>
+              <button
+                type="button"
+                onClick={() => handleLoadPreset('cliff_walking', 'sarsa')}
+                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                懸崖 SARSA
+              </button>
+              <button
+                type="button"
+                onClick={() => handleLoadPreset('cartpole', 'qlearning')}
+                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                倒立擺
+              </button>
+            </div>
+          )}
         </section>
 
-        {/* Adaptive Multi-Display Workbench */}
-        <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-12 lg:gap-3">
+        {activePage === 'training' ? (
+          <>
+            {/* Adaptive Multi-Display Workbench */}
+            <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-12 lg:gap-3">
           <div className="min-w-0 space-y-2.5 lg:col-span-6 2xl:col-span-4">
             <SimulatorStage
               sim={sim}
@@ -354,12 +371,35 @@ export default function App() {
             <ModelWeightsVisualizer sim={sim} />
           </div>
 
-          <div className="min-w-0 lg:col-span-12 2xl:col-span-4">
-            <MetricsCharts history={sim.history} envId={envId} />
-          </div>
-        </div>
+              <div className="min-w-0 lg:col-span-12 2xl:col-span-4">
+                <MetricsCharts history={sim.history} envId={envId} />
+              </div>
+            </div>
 
-        <ConceptsSection onLoadPreset={handleLoadPreset} />
+            <ConceptsSection onLoadPreset={handleLoadPreset} />
+          </>
+        ) : (
+          <section
+            data-testid="secondary-page"
+            aria-label="擴充頁面"
+            className="flex min-h-[60vh] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900"
+          >
+            <h1 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+              待更新頁面
+            </h1>
+            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+              此頁面保留給後續更新內容使用。
+            </p>
+            <button
+              type="button"
+              onClick={handleTogglePage}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700 transition-colors cursor-pointer"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+              <span>返回訓練與分析</span>
+            </button>
+          </section>
+        )}
       </main>
 
       <footer className="mt-4 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">

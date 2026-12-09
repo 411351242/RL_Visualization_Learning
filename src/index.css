@@ -94,6 +94,17 @@ input[type='range'].rl-slider:focus-visible::-webkit-slider-thumb {
   }
 }
 
+@keyframes rl-synapse-flow {
+  0% {
+    stroke-dashoffset: 24;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
 .animate-rl-weight-pop {
   animation: rl-weight-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -102,9 +113,15 @@ input[type='range'].rl-slider:focus-visible::-webkit-slider-thumb {
   animation: rl-matrix-pulse 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.animate-rl-synapse {
+  stroke-dasharray: 6 4;
+  animation: rl-synapse-flow 0.45s linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rl-weight-pop,
-  .animate-rl-matrix-pulse {
+  .animate-rl-matrix-pulse,
+  .animate-rl-synapse {
     animation: none;
   }
 }
