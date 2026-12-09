@@ -109,7 +109,7 @@ export function CodeSyncPanel({
     <aside
       id="code-sync"
       aria-label="程式碼對照"
-      className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+      className="@container flex w-full min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
         <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -135,7 +135,7 @@ export function CodeSyncPanel({
       <div
         role="group"
         aria-label="步驟階段篩選"
-        className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800 sm:grid-cols-6"
+        className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800 @[380px]:grid-cols-6"
       >
         {PHASE_STEPS.map((step) => {
           const isActive = effectivePhase === step.id;
@@ -229,7 +229,7 @@ export function CodeSyncPanel({
 
         {lastTrace ? (
           <div className="mt-1.5 space-y-1.5 text-xs tabular-nums">
-            <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px] sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px] @[380px]:grid-cols-4">
               <div className="min-w-0 rounded bg-slate-50 px-2 py-1 dark:bg-slate-800">
                 <span className="block text-[10px] text-slate-500 dark:text-slate-400">狀態轉移</span>
                 <span className="font-semibold text-slate-900 dark:text-slate-100 truncate block">

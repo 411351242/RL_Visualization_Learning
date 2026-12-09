@@ -324,60 +324,67 @@ export default function App() {
         </section>
 
         {activePage === 'training' ? (
-          <>
-            {/* Adaptive Multi-Display Workbench */}
-            <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-12 lg:gap-3">
-          <div className="min-w-0 space-y-2.5 lg:col-span-6 2xl:col-span-4">
-            <SimulatorStage
-              sim={sim}
-              isRunning={isRunning}
-              speed={speed}
-              showHeatmap={showHeatmap}
-              showPolicy={showPolicy}
-              onToggleRun={() => setIsRunning((r) => !r)}
-              onStep={handleStep}
-              onBurstEpisodes={handleBurstEpisodes}
-              onReset={handleReset}
-              onSpeedChange={setSpeed}
-              onModeChange={handleModeChange}
-              onToggleHeatmap={() => setShowHeatmap((v) => !v)}
-              onTogglePolicy={() => setShowPolicy((v) => !v)}
-              onEditGridCell={handleEditGridCell}
-              onRandomizeMaze={handleRandomizeMaze}
-              onApplyCartPoleForce={handleApplyCartPoleForce}
-            />
+          <div className="space-y-2.5 lg:space-y-3">
+            {/* Primary Trio Row: Simulator, Model Weights, and Code Sync side-by-side */}
+            <div className="grid grid-cols-1 items-stretch gap-2.5 lg:grid-cols-12 lg:gap-3">
+              <div className="min-w-0 flex lg:col-span-4">
+                <SimulatorStage
+                  sim={sim}
+                  isRunning={isRunning}
+                  speed={speed}
+                  showHeatmap={showHeatmap}
+                  showPolicy={showPolicy}
+                  onToggleRun={() => setIsRunning((r) => !r)}
+                  onStep={handleStep}
+                  onBurstEpisodes={handleBurstEpisodes}
+                  onReset={handleReset}
+                  onSpeedChange={setSpeed}
+                  onModeChange={handleModeChange}
+                  onToggleHeatmap={() => setShowHeatmap((v) => !v)}
+                  onTogglePolicy={() => setShowPolicy((v) => !v)}
+                  onEditGridCell={handleEditGridCell}
+                  onRandomizeMaze={handleRandomizeMaze}
+                  onApplyCartPoleForce={handleApplyCartPoleForce}
+                />
+              </div>
 
-            <ParameterDeck
-              envId={envId}
-              algorithm={algorithm}
-              params={params}
-              onEnvChange={handleEnvChange}
-              onAlgorithmChange={handleAlgorithmChange}
-              onParamChange={handleParamChange}
-              onRestoreDefaults={handleRestoreDefaults}
-            />
-          </div>
+              <div className="min-w-0 flex lg:col-span-4">
+                <ModelWeightsVisualizer sim={sim} />
+              </div>
 
-          <div className="min-w-0 space-y-2.5 lg:col-span-6 2xl:col-span-4">
-            <CodeSyncPanel
-              algorithm={algorithm}
-              envId={envId}
-              params={params}
-              activePhase={activePhase}
-              lastTrace={sim.lastTrace}
-              onSelectPhase={(phase) => setActivePhase(phase)}
-            />
+              <div className="min-w-0 flex lg:col-span-4">
+                <CodeSyncPanel
+                  algorithm={algorithm}
+                  envId={envId}
+                  params={params}
+                  activePhase={activePhase}
+                  lastTrace={sim.lastTrace}
+                  onSelectPhase={(phase) => setActivePhase(phase)}
+                />
+              </div>
+            </div>
 
-            <ModelWeightsVisualizer sim={sim} />
-          </div>
+            {/* Secondary Row: Parameters + 3 Training Charts */}
+            <div className="grid grid-cols-1 items-stretch gap-2.5 lg:grid-cols-12 lg:gap-3">
+              <div className="min-w-0 flex lg:col-span-4">
+                <ParameterDeck
+                  envId={envId}
+                  algorithm={algorithm}
+                  params={params}
+                  onEnvChange={handleEnvChange}
+                  onAlgorithmChange={handleAlgorithmChange}
+                  onParamChange={handleParamChange}
+                  onRestoreDefaults={handleRestoreDefaults}
+                />
+              </div>
 
-              <div className="min-w-0 lg:col-span-12 2xl:col-span-4">
+              <div className="min-w-0 flex lg:col-span-8">
                 <MetricsCharts history={sim.history} envId={envId} />
               </div>
             </div>
 
             <ConceptsSection onLoadPreset={handleLoadPreset} />
-          </>
+          </div>
         ) : (
           <section
             data-testid="secondary-page"

@@ -37,7 +37,7 @@ export function ParameterDeck({
   return (
     <section
       aria-label="參數設定"
-      className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
         <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">

@@ -245,7 +245,7 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
     recentWindow > 0 ? Math.round((recentSuccessCount / recentWindow) * 100) : 0;
 
   return (
-    <section id="charts" aria-label="訓練圖表" className="space-y-2">
+    <section id="charts" aria-label="訓練圖表" className="w-full min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
           訓練圖表
@@ -281,7 +281,7 @@ export function MetricsCharts({ history, envId }: MetricsChartsProps) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3 2xl:grid-cols-1">
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
         <InteractiveLineChart
           testId="chart-reward"
           title="回合獎勵"
