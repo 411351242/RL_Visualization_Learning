@@ -1,0 +1,6 @@
+{
+  "name": "RL Studio — 強化學習視覺化訓練實驗室",
+  "description": "互動式強化學習訓練模擬器，支援即時 Q-Table 熱力圖、動態訓練曲線圖表、自定義超參數與 Python 訓練程式碼同步亮光對照。",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
