@@ -4,6 +4,7 @@ import { ConceptsSection } from './components/ConceptsSection';
 import { ExportDeployModal } from './components/ExportDeployModal';
 import { Header } from './components/Header';
 import { MetricsCharts } from './components/MetricsCharts';
+import { ModelWeightsVisualizer } from './components/ModelWeightsVisualizer';
 import { ParameterDeck } from './components/ParameterDeck';
 import { GridTool, SimulatorStage } from './components/SimulatorStage';
 import {
@@ -259,51 +260,44 @@ export default function App() {
     <div id="top" className="min-h-screen bg-slate-50 text-slate-900">
       <Header onOpenExportModal={() => setIsExportOpen(true)} />
 
-      <main className="mx-auto max-w-[1380px] space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Compact Hero Header */}
-        <section aria-label="實驗室簡介" className="space-y-3">
-          <p className="text-xs font-medium text-sky-700">
-            強化學習視覺化實驗室 · 即時互動訓練 · 程式碼同步對照
-          </p>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
-                親眼看見模型如何從試錯中學會最優策略
-              </h1>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-600">
-                在右側同步對照 Python 訓練迴圈每一行亮光與 Bellman 數值拆解，左側可即時編輯迷宮地形、調整學習率與探索率，並透過動態收斂圖表驗證訓練效果。
-              </p>
-            </div>
+      <main className="mx-auto w-full max-w-[1920px] space-y-2.5 px-2.5 py-2.5 sm:px-4 sm:py-3 lg:px-5">
+        {/* Compact Single-Row Workspace Header */}
+        <section
+          aria-label="實驗室快速切換"
+          className="flex flex-wrap items-center justify-between gap-2"
+        >
+          <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+            強化學習視覺化訓練與即時互動分析
+          </h1>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('classic_maze', 'qlearning')}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                經典迷宮 Q-Learning
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('cliff_walking', 'sarsa')}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                懸崖漫步 SARSA
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('cartpole', 'qlearning')}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                倒立擺 CartPole
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleLoadPreset('classic_maze', 'qlearning')}
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              經典迷宮 Q-Learning
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLoadPreset('cliff_walking', 'sarsa')}
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              懸崖漫步 SARSA
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLoadPreset('cartpole', 'qlearning')}
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              倒立擺平衡
+            </button>
           </div>
         </section>
 
-        {/* Primary Two-Zone Interactive Sandbox */}
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          <div className="space-y-6 xl:col-span-7">
+        {/* Adaptive Multi-Display Workbench: 1-col mobile, 2-col laptop/zoomed, 3-col wide */}
+        <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-12 lg:gap-3">
+          <div className="min-w-0 space-y-2.5 lg:col-span-6 2xl:col-span-4">
             <SimulatorStage
               sim={sim}
               isRunning={isRunning}
@@ -334,7 +328,7 @@ export default function App() {
             />
           </div>
 
-          <div className="xl:col-span-5">
+          <div className="min-w-0 space-y-2.5 lg:col-span-6 2xl:col-span-4">
             <CodeSyncPanel
               algorithm={algorithm}
               envId={envId}
@@ -343,25 +337,29 @@ export default function App() {
               lastTrace={sim.lastTrace}
               onSelectPhase={(phase) => setActivePhase(phase)}
             />
+
+            <ModelWeightsVisualizer sim={sim} />
+          </div>
+
+          {/* Charts sit below on standard desktop/tablet and dock as 3rd column on 2xl wide screens */}
+          <div className="min-w-0 lg:col-span-12 2xl:col-span-4">
+            <MetricsCharts history={sim.history} envId={envId} />
           </div>
         </div>
 
-        {/* Full-Width Visualization Charts */}
-        <MetricsCharts history={sim.history} envId={envId} />
-
-        {/* Educational Concepts */}
+        {/* Algorithm Comparison */}
         <ConceptsSection onLoadPreset={handleLoadPreset} />
       </main>
 
-      <footer className="mt-14 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
-          <span>RL Studio · 互動式強化學習教學與實驗平台</span>
+      <footer className="mt-4 border-t border-slate-200 bg-white">
+        <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center justify-between gap-3 px-3 py-2.5 text-xs text-slate-500 sm:px-4 lg:px-5">
+          <span>強化學習視覺化實驗室</span>
           <button
             type="button"
             onClick={() => setIsExportOpen(true)}
             className="font-medium text-sky-700 hover:underline underline-offset-4 cursor-pointer"
           >
-            匯出 Python 訓練碼與 GitHub Pages 部署指南
+            匯出訓練程式與部署指南
           </button>
         </div>
       </footer>

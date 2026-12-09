@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_HYPERPARAMETERS,
+  computeActionProbabilities,
   computeExpectedQ,
   createInitialSimulationState,
   generateStandalonePythonScript,
@@ -52,7 +53,7 @@ test('CliffWalking resets agent to start with -100 reward when stepping on cliff
   assert.equal(fell.done, false);
 });
 
-test('Q-Learning Bellman update computes exact TD target and newQ', () => {
+test('Q-Learning Bellman update computes exact TD target, newQ, and weight transition trace', () => {
   const params = { ...DEFAULT_HYPERPARAMETERS.classic_maze, alpha: 0.5, gamma: 0.9, initialEpsilon: 0 };
   let state = createInitialSimulationState('classic_maze', 'qlearning', params);
   // Pre-seed Q-values: from (0,0), action 1 (Right) goes to (0,1)
@@ -67,7 +68,17 @@ test('Q-Learning Bellman update computes exact TD target and newQ', () => {
   assert.ok(Math.abs(state.lastTrace.tdTarget - 3.4) < 1e-6);
   // newQ = 1.0 + 0.5 * (3.4 - 1.0) = 2.2
   assert.ok(Math.abs(state.lastTrace.newQ - 2.2) < 1e-6);
+  assert.ok(Math.abs(state.lastTrace.deltaWeight - 1.2) < 1e-6);
+  assert.deepEqual(state.lastTrace.beforeWeights, [0, 1.0, 0, 0]);
+  assert.ok(Math.abs(state.lastTrace.afterWeights[1] - 2.2) < 1e-6);
   assert.ok(Math.abs(state.qTable['0,0'][1] - 2.2) < 1e-6);
+});
+
+test('computeActionProbabilities returns valid normalized distribution', () => {
+  const probs = computeActionProbabilities([0, 2, 0, 0]);
+  const sum = probs.reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(sum - 1) < 1e-9);
+  assert.ok(probs[1] > probs[0] && probs[0] === probs[2]);
 });
 
 test('Expected SARSA computes exact weighted policy value', () => {

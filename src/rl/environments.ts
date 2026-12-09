@@ -8,10 +8,10 @@ import {
 } from './types';
 
 export const GRID_ACTION_NAMES: Record<GridAction, string> = {
-  0: '向上 (Up)',
-  1: '向右 (Right)',
-  2: '向下 (Down)',
-  3: '向左 (Left)',
+  0: '向上',
+  1: '向右',
+  2: '向下',
+  3: '向左',
 };
 
 export const GRID_ACTION_ARROWS: Record<GridAction, string> = {
@@ -22,8 +22,8 @@ export const GRID_ACTION_ARROWS: Record<GridAction, string> = {
 };
 
 export const CARTPOLE_ACTION_NAMES: Record<CartPoleAction, string> = {
-  0: '向左推力 (-10N)',
-  1: '向右推力 (+10N)',
+  0: '向左推力',
+  1: '向右推力',
 };
 
 export function createClassicMazeConfig(): GridEnvironmentConfig {

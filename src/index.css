@@ -10,6 +10,12 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -55,4 +61,41 @@ input[type='range'].rl-slider::-webkit-slider-thumb:hover {
 
 input[type='range'].rl-slider:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.3);
+}
+
+@keyframes rl-weight-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rl-matrix-pulse {
+  0% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+.animate-rl-weight-pop {
+  animation: rl-weight-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-rl-matrix-pulse {
+  animation: rl-matrix-pulse 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rl-weight-pop,
+  .animate-rl-matrix-pulse {
+    animation: none;
+  }
 }

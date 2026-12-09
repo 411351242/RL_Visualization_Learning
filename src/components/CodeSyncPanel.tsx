@@ -18,12 +18,12 @@ interface CodeSyncPanelProps {
 }
 
 const PHASE_STEPS: { id: CodePhase; label: string }[] = [
-  { id: 'init', label: '1. 初始化' },
-  { id: 'select_action', label: '2. 選動作' },
-  { id: 'env_step', label: '3. 環境互動' },
-  { id: 'td_target', label: '4. TD 目標' },
-  { id: 'q_update', label: '5. 更新 Q 值' },
-  { id: 'decay', label: '6. 衰減 ε' },
+  { id: 'init', label: '1.初始化' },
+  { id: 'select_action', label: '2.選動作' },
+  { id: 'env_step', label: '3.互動' },
+  { id: 'td_target', label: '4.目標值' },
+  { id: 'q_update', label: '5.更新Q' },
+  { id: 'decay', label: '6.衰減ε' },
 ];
 
 const PYTHON_KEYWORDS = new Set([
@@ -109,18 +109,13 @@ export function CodeSyncPanel({
     <aside
       id="code-sync"
       aria-label="模型訓練程式碼同步對照"
-      className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 sm:p-6"
+      className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
-        <div>
-          <h2 className="font-display text-base font-semibold text-slate-900">
-            訓練程式碼同步亮光對照
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            隨模型每一步訓練自動亮光，點擊階段或程式行可鎖定檢視
-          </p>
-        </div>
-        {manualPhase && (
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <h2 className="font-display text-sm font-semibold text-slate-900">
+          訓練程式碼同步對照
+        </h2>
+        {manualPhase ? (
           <button
             type="button"
             onClick={() => {
@@ -129,8 +124,10 @@ export function CodeSyncPanel({
             }}
             className="text-xs font-medium text-sky-700 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0"
           >
-            恢復自動同步
+            恢復同步
           </button>
+        ) : (
+          <span className="text-[11px] text-slate-400">點選階段或程式行鎖定</span>
         )}
       </div>
 
@@ -138,7 +135,7 @@ export function CodeSyncPanel({
       <div
         role="group"
         aria-label="訓練步驟階段篩選"
-        className="mt-3.5 grid grid-cols-3 sm:grid-cols-6 gap-1 rounded-lg bg-slate-100 p-1"
+        className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-0.5 sm:grid-cols-6"
       >
         {PHASE_STEPS.map((step) => {
           const isActive = effectivePhase === step.id;
@@ -152,7 +149,7 @@ export function CodeSyncPanel({
                 setManualPhase(manualPhase === step.id ? null : step.id);
                 onSelectPhase?.(step.id);
               }}
-              className={`rounded-md px-1.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap truncate cursor-pointer ${
+              className={`min-w-0 rounded-md px-1 py-1 text-[11px] font-medium transition-colors whitespace-nowrap truncate cursor-pointer ${
                 isActive
                   ? 'bg-sky-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -167,9 +164,9 @@ export function CodeSyncPanel({
       {/* Dark Slate Python Code Block */}
       <div
         data-testid="code-walkthrough-panel"
-        className="mt-3.5 overflow-x-auto rounded-lg bg-slate-900 py-2.5 text-xs leading-6 shadow-xs"
+        className="mt-2 w-full overflow-x-auto rounded-lg bg-slate-900 py-1.5 text-xs leading-[1.4] shadow-xs"
       >
-        <div className="min-w-full">
+        <div className="min-w-fit">
           {lines.map((line) => {
             const isHighlighted =
               pinnedLineId !== null
@@ -186,7 +183,7 @@ export function CodeSyncPanel({
                   setPinnedLineId(pinnedLineId === line.id ? null : line.id);
                   if (line.phase) setManualPhase(null);
                 }}
-                className={`flex w-full items-center gap-2 px-2.5 py-0.5 text-left font-mono transition-colors cursor-pointer ${
+                className={`flex w-full items-center gap-2 px-2.5 py-[1.5px] text-left font-mono transition-colors cursor-pointer ${
                   isHighlighted
                     ? 'bg-sky-500/20 ring-1 ring-inset ring-sky-400/40'
                     : 'hover:bg-slate-800/70 opacity-85 hover:opacity-100'
@@ -208,74 +205,65 @@ export function CodeSyncPanel({
         </div>
       </div>
 
-      {/* Active Code Line Explanation */}
-      <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-        <div className="text-[11px] font-semibold text-sky-700">
-          第 {focusedLine.lineNumber} 行解析
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-slate-700">
-          {focusedLine.explanation}
-        </p>
+      {/* Compact Single-Line Explanation */}
+      <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
+        <span className="font-semibold text-sky-700">第 {focusedLine.lineNumber} 行：</span>
+        <span>{focusedLine.explanation}</span>
       </div>
 
-      {/* Live Bellman Equation Numerical Inspector */}
+      {/* Compact Live Bellman Substitution */}
       <div
         data-testid="bellman-inspector"
-        className="mt-3.5 rounded-lg border border-slate-200 bg-white p-3.5"
+        className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5"
       >
         <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-slate-900">
-            即時 Bellman 數值更新拆解
-          </span>
+          <span className="font-semibold text-slate-900">即時數值代入</span>
           {lastTrace ? (
             <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-              Ep #{lastTrace.episode} · Step {lastTrace.stepInEpisode}
+              第 {lastTrace.episode} 回 · 第 {lastTrace.stepInEpisode} 步
             </span>
           ) : (
-            <span className="text-[11px] text-slate-400">尚未執行步驟</span>
+            <span className="text-[11px] text-slate-400">等待執行</span>
           )}
         </div>
 
         {lastTrace ? (
-          <div className="mt-2.5 space-y-2 text-xs tabular-nums">
-            <div className="grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-4">
-              <div className="rounded-md bg-slate-50 p-2">
-                <span className="block text-slate-500">狀態 s → s′</span>
-                <span className="font-semibold text-slate-900">
-                  ({lastTrace.stateKey}) → ({lastTrace.nextStateKey})
+          <div className="mt-1.5 space-y-1.5 text-xs tabular-nums">
+            <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px] sm:grid-cols-4">
+              <div className="min-w-0 rounded bg-slate-50 px-2 py-1">
+                <span className="block text-[10px] text-slate-500">狀態轉移</span>
+                <span className="font-semibold text-slate-900 truncate block">
+                  {lastTrace.stateKey}→{lastTrace.nextStateKey}
                 </span>
               </div>
-              <div className="rounded-md bg-slate-50 p-2">
-                <span className="block text-slate-500">動作 / 獎勵 r</span>
+              <div className="min-w-0 rounded bg-slate-50 px-2 py-1">
+                <span className="block text-[10px] text-slate-500">動作 / 獎勵</span>
                 <span
-                  className={`font-semibold ${
+                  className={`font-semibold truncate block ${
                     lastTrace.reward >= 0 ? 'text-emerald-700' : 'text-red-600'
                   }`}
                 >
-                  {lastTrace.actionLabel.split(' ')[0]} ·{' '}
-                  {lastTrace.reward >= 0
-                    ? `+${lastTrace.reward.toFixed(2)}`
-                    : lastTrace.reward.toFixed(2)}
+                  {lastTrace.actionLabel} {lastTrace.reward >= 0 ? `+${lastTrace.reward.toFixed(1)}` : lastTrace.reward.toFixed(1)}
                 </span>
               </div>
-              <div className="rounded-md bg-slate-50 p-2">
-                <span className="block text-slate-500">TD Target</span>
-                <span className="font-semibold text-sky-700">
-                  {lastTrace.tdTarget.toFixed(3)}
+              <div className="min-w-0 rounded bg-slate-50 px-2 py-1">
+                <span className="block text-[10px] text-slate-500">目標值</span>
+                <span className="font-semibold text-sky-700 truncate block">
+                  {lastTrace.tdTarget.toFixed(2)}
                 </span>
               </div>
-              <div className="rounded-md bg-slate-50 p-2">
-                <span className="block text-slate-500">誤差 δ / 新 Q</span>
-                <span className="font-semibold text-slate-900">
+              <div className="min-w-0 rounded bg-slate-50 px-2 py-1">
+                <span className="block text-[10px] text-slate-500">誤差 / 新值</span>
+                <span className="font-semibold text-slate-900 truncate block">
                   {lastTrace.tdError >= 0
                     ? `+${lastTrace.tdError.toFixed(2)}`
-                    : lastTrace.tdError.toFixed(2)}{' '}
-                  → {lastTrace.newQ.toFixed(2)}
+                    : lastTrace.tdError.toFixed(2)}
+                  →{lastTrace.newQ.toFixed(2)}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-md bg-slate-900 px-3 py-2 font-mono text-[11px] text-slate-100 overflow-x-auto whitespace-nowrap">
+            <div className="rounded bg-slate-900 px-2.5 py-1.5 font-mono text-[11px] text-slate-100 break-words">
               <span className="text-emerald-300">Q_new</span> = {lastTrace.formulaNote} ={' '}
               <span className="font-semibold text-amber-300">
                 {lastTrace.newQ.toFixed(3)}
@@ -283,8 +271,8 @@ export function CodeSyncPanel({
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-xs text-slate-500">
-            點擊「單步執行」或「開始訓練」後，此處會即時顯示該步代入 Bellman 方程式的真實數字。
+          <p className="mt-1 text-[11px] text-slate-500">
+            執行步驟後顯示該步代入方程式的即時數值。
           </p>
         )}
       </div>

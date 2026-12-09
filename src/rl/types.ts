@@ -71,6 +71,9 @@ export interface StepTrace {
   tdTarget: number;
   tdError: number;
   newQ: number;
+  deltaWeight: number;
+  beforeWeights: number[];
+  afterWeights: number[];
   epsilonUsed: number;
   alphaUsed: number;
   gammaUsed: number;

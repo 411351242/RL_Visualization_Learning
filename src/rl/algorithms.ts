@@ -136,6 +136,17 @@ export function computeExpectedQ(qValues: number[], epsilon: number): number {
   return expected;
 }
 
+export function computeActionProbabilities(weights: number[]): number[] {
+  if (weights.length === 0) return [];
+  const maxW = Math.max(...weights);
+  const exps = weights.map((w) => Math.exp(Math.max(-20, Math.min(20, w - maxW))));
+  const sum = exps.reduce((a, b) => a + b, 0);
+  if (sum <= 0 || !Number.isFinite(sum)) {
+    return weights.map(() => 1 / weights.length);
+  }
+  return exps.map((e) => e / sum);
+}
+
 export function createInitialSimulationState(
   envId: EnvironmentId,
   algorithm: AlgorithmId,
@@ -280,10 +291,13 @@ export function stepSimulation(
   const tdError = tdTarget - oldQ;
   const newQ = isEval ? oldQ : oldQ + params.alpha * tdError;
 
+  const beforeWeights = [...currentQValues];
+  let afterWeights = [...currentQValues];
   let nextQTable = prevState.qTable;
   if (!isEval) {
     const updatedRow = [...currentQValues];
     updatedRow[action] = newQ;
+    afterWeights = updatedRow;
     nextQTable = {
       ...prevState.qTable,
       [stateKey]: updatedRow,
@@ -292,13 +306,6 @@ export function stepSimulation(
 
   const nextEpisodeReward = prevState.episodeReward + reward;
   const nextEpisodeTdErrorSum = prevState.episodeTdErrorSum + Math.abs(tdError);
-
-  const algoSymbol =
-    prevState.algorithm === 'qlearning'
-      ? 'max Q(s′,a′)'
-      : prevState.algorithm === 'sarsa'
-      ? 'Q(s′,a′)'
-      : 'E[Q(s′,·)]';
 
   const trace: StepTrace = {
     episode: prevState.episode,
@@ -317,10 +324,13 @@ export function stepSimulation(
     tdTarget,
     tdError,
     newQ,
+    deltaWeight: newQ - oldQ,
+    beforeWeights,
+    afterWeights,
     epsilonUsed: effectiveEpsilon,
     alphaUsed: params.alpha,
     gammaUsed: params.gamma,
-    formulaNote: `${oldQ.toFixed(2)} + ${params.alpha.toFixed(2)} × (${reward.toFixed(2)} + ${params.gamma.toFixed(2)} × ${nextValue.toFixed(2)} − ${oldQ.toFixed(2)}) [${algoSymbol}]`,
+    formulaNote: `${oldQ.toFixed(2)} + ${params.alpha.toFixed(2)} × (${reward.toFixed(2)} + ${params.gamma.toFixed(2)} × ${nextValue.toFixed(2)} − ${oldQ.toFixed(2)})`,
   };
 
   if (!episodeEnded) {
@@ -492,6 +502,7 @@ export function runFastSteps(
     const tdTarget = done ? reward : reward + params.gamma * nextValue;
     const tdError = tdTarget - oldQ;
     const newQ = isEval ? oldQ : oldQ + params.alpha * tdError;
+    const beforeWeights = s === stepsToRun - 1 ? [...currentQValues] : [];
     if (!isEval) {
       currentQValues[action] = newQ;
     }
@@ -519,6 +530,9 @@ export function runFastSteps(
         tdTarget,
         tdError,
         newQ,
+        deltaWeight: newQ - oldQ,
+        beforeWeights,
+        afterWeights: [...currentQValues],
         epsilonUsed: effectiveEpsilon,
         alphaUsed: params.alpha,
         gammaUsed: params.gamma,
