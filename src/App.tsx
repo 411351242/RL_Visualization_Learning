@@ -282,7 +282,7 @@ export default function App() {
       <main className="mx-auto w-full max-w-[1920px] space-y-2.5 px-2.5 py-2.5 sm:px-4 sm:py-3 lg:px-5">
         {/* Workspace Header */}
         <section
-          aria-label="頁面與環境切換"
+          aria-label="頁面切換"
           className="flex flex-wrap items-center justify-between gap-2"
         >
           <button
@@ -295,32 +295,6 @@ export default function App() {
             <span>{activePage === 'training' ? '強化學習訓練與分析' : '返回訓練與分析'}</span>
             <ArrowLeftRight className="h-4 w-4 text-sky-600 dark:text-sky-400" />
           </button>
-
-          {activePage === 'training' && (
-            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('classic_maze', 'qlearning')}
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                迷宮 Q-Learning
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('cliff_walking', 'sarsa')}
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                懸崖 SARSA
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('cartpole', 'qlearning')}
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                倒立擺
-              </button>
-            </div>
-          )}
         </section>
 
         {activePage === 'training' ? (
