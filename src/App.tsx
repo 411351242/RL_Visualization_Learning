@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, Moon, Sun } from 'lucide-react';
+import { ArrowLeftRight, Moon, Sun, TrendingUp } from 'lucide-react';
 import { CodeSyncPanel } from './components/CodeSyncPanel';
 import { ConceptsSection } from './components/ConceptsSection';
+import { DeepLearningPage } from './components/DeepLearningPage';
 import { ExportDeployModal } from './components/ExportDeployModal';
+import { FinanceFactorPage } from './components/FinanceFactorPage';
 import { MetricsCharts } from './components/MetricsCharts';
 import { ModelWeightsVisualizer } from './components/ModelWeightsVisualizer';
 import { ParameterDeck } from './components/ParameterDeck';
@@ -44,7 +46,7 @@ export default function App() {
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [showPolicy, setShowPolicy] = useState(true);
   const [activePhase, setActivePhase] = useState<CodePhase>('init');
-  const [activePage, setActivePage] = useState<'training' | 'other'>('training');
+  const [activePage, setActivePage] = useState<'training' | 'deep_learning' | 'finance_alpha'>('training');
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -274,7 +276,12 @@ export default function App() {
 
   const handleTogglePage = useCallback(() => {
     setIsRunning(false);
-    setActivePage((prev) => (prev === 'training' ? 'other' : 'training'));
+    setActivePage((prev) => (prev === 'deep_learning' ? 'training' : 'deep_learning'));
+  }, []);
+
+  const handleOpenFinancePage = useCallback(() => {
+    setIsRunning(false);
+    setActivePage((prev) => (prev === 'finance_alpha' ? 'training' : 'finance_alpha'));
   }, []);
 
   return (
@@ -283,17 +290,36 @@ export default function App() {
         {/* Workspace Header */}
         <section
           aria-label="頁面切換"
-          className="flex flex-wrap items-center justify-between gap-2"
+          className="flex flex-wrap items-center gap-2"
         >
           <button
             type="button"
             data-testid="page-switch-btn"
             onClick={handleTogglePage}
-            aria-label={activePage === 'training' ? '切換到另一頁' : '返回訓練與分析'}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 shadow-xs hover:border-sky-300 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label={activePage === 'deep_learning' ? '返回強化學習訓練與分析' : '前往深度學習教學'}
+            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-display text-sm sm:text-base font-bold tracking-tight shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              activePage === 'deep_learning'
+                ? 'border-sky-500 bg-sky-50 text-sky-800 dark:border-sky-600 dark:bg-sky-950/60 dark:text-sky-200'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-sky-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:bg-slate-800'
+            }`}
           >
-            <span>{activePage === 'training' ? '強化學習訓練與分析' : '返回訓練與分析'}</span>
+            <span>{activePage === 'deep_learning' ? '返回強化學習訓練' : '深度學習教學'}</span>
             <ArrowLeftRight className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+          </button>
+
+          <button
+            type="button"
+            data-testid="finance-page-btn"
+            onClick={handleOpenFinancePage}
+            aria-label="實際應用：RL 金融因子挖掘"
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-display text-sm sm:text-base font-semibold tracking-tight shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              activePage === 'finance_alpha'
+                ? 'border-sky-500 bg-sky-50 text-sky-800 dark:border-sky-600 dark:bg-sky-950/60 dark:text-sky-200'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-sky-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:bg-slate-800'
+            }`}
+          >
+            <TrendingUp className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <span>實際應用：金融因子挖掘</span>
           </button>
         </section>
 
@@ -359,27 +385,10 @@ export default function App() {
 
             <ConceptsSection onLoadPreset={handleLoadPreset} />
           </div>
+        ) : activePage === 'finance_alpha' ? (
+          <FinanceFactorPage />
         ) : (
-          <section
-            data-testid="secondary-page"
-            aria-label="擴充頁面"
-            className="flex min-h-[60vh] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900"
-          >
-            <h1 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-              待更新頁面
-            </h1>
-            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-              此頁面保留給後續更新內容使用。
-            </p>
-            <button
-              type="button"
-              onClick={handleTogglePage}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700 transition-colors cursor-pointer"
-            >
-              <ArrowLeftRight className="h-3.5 w-3.5" />
-              <span>返回訓練與分析</span>
-            </button>
-          </section>
+          <DeepLearningPage />
         )}
       </main>
 
