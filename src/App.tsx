@@ -4,7 +4,7 @@ import { CodeSyncPanel } from './components/CodeSyncPanel';
 import { ConceptsSection } from './components/ConceptsSection';
 import { DeepLearningPage } from './components/DeepLearningPage';
 import { ExportDeployModal } from './components/ExportDeployModal';
-import { FinanceFactorPage } from './components/FinanceFactorPage';
+import { FinanceFactorPage, FinanceMethod } from './components/FinanceFactorPage';
 import { MetricsCharts } from './components/MetricsCharts';
 import { ModelWeightsVisualizer } from './components/ModelWeightsVisualizer';
 import { ParameterDeck } from './components/ParameterDeck';
@@ -47,6 +47,8 @@ export default function App() {
   const [showPolicy, setShowPolicy] = useState(true);
   const [activePhase, setActivePhase] = useState<CodePhase>('init');
   const [activePage, setActivePage] = useState<'training' | 'deep_learning' | 'finance_alpha'>('training');
+  const [financeMethod, setFinanceMethod] = useState<FinanceMethod>('rl');
+  const [financeOrigin, setFinanceOrigin] = useState<'training' | 'deep_learning'>('training');
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -281,8 +283,15 @@ export default function App() {
 
   const handleOpenFinancePage = useCallback(() => {
     setIsRunning(false);
-    setActivePage((prev) => (prev === 'finance_alpha' ? 'training' : 'finance_alpha'));
-  }, []);
+    if (activePage === 'finance_alpha') {
+      setActivePage(financeOrigin);
+      return;
+    }
+    const nextMethod: FinanceMethod = activePage === 'deep_learning' ? 'dl' : 'rl';
+    setFinanceOrigin(activePage);
+    setFinanceMethod(nextMethod);
+    setActivePage('finance_alpha');
+  }, [activePage, financeOrigin]);
 
   return (
     <div id="top" className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
@@ -311,7 +320,7 @@ export default function App() {
             type="button"
             data-testid="finance-page-btn"
             onClick={handleOpenFinancePage}
-            aria-label="實際應用：RL 金融因子挖掘"
+            aria-label="實際應用：金融因子挖掘"
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-display text-sm sm:text-base font-semibold tracking-tight shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activePage === 'finance_alpha'
                 ? 'border-sky-500 bg-sky-50 text-sky-800 dark:border-sky-600 dark:bg-sky-950/60 dark:text-sky-200'
@@ -319,7 +328,11 @@ export default function App() {
             }`}
           >
             <TrendingUp className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-            <span>實際應用：金融因子挖掘</span>
+            <span>
+              {activePage === 'deep_learning'
+                ? '實際應用：DL 金融因子挖掘'
+                : '實際應用：金融因子挖掘'}
+            </span>
           </button>
         </section>
 
@@ -386,7 +399,7 @@ export default function App() {
             <ConceptsSection onLoadPreset={handleLoadPreset} />
           </div>
         ) : activePage === 'finance_alpha' ? (
-          <FinanceFactorPage />
+          <FinanceFactorPage method={financeMethod} />
         ) : (
           <DeepLearningPage />
         )}

@@ -67,9 +67,41 @@ const TOKEN_MAP: Record<string, FactorToken> = Object.fromEntries(
   FACTOR_TOKENS.map((t) => [t.id, t])
 );
 
-interface MarketPanel {
+export interface AssetMeta {
+  ticker: string;
+  name: string;
+  sector: string;
+  basePrice: number;
+  baseVolume: number;
+}
+
+export const ASSET_UNIVERSE: AssetMeta[] = [
+  // 半導體 (3 檔)
+  { ticker: 'NVDA', name: '輝達', sector: '半導體', basePrice: 134.5, baseVolume: 48_000_000 },
+  { ticker: 'TSM', name: '台積電 ADR', sector: '半導體', basePrice: 188.0, baseVolume: 14_500_000 },
+  { ticker: 'AVGO', name: '博通', sector: '半導體', basePrice: 174.5, baseVolume: 24_000_000 },
+  // 雲端軟體 (3 檔)
+  { ticker: 'MSFT', name: '微軟', sector: '雲端軟體', basePrice: 422.0, baseVolume: 21_000_000 },
+  { ticker: 'GOOGL', name: 'Alphabet', sector: '雲端軟體', basePrice: 179.4, baseVolume: 22_000_000 },
+  { ticker: 'CRM', name: 'Salesforce', sector: '雲端軟體', basePrice: 316.0, baseVolume: 6_400_000 },
+  // 金融服務 (3 檔)
+  { ticker: 'JPM', name: '摩根大通', sector: '金融服務', basePrice: 242.0, baseVolume: 9_200_000 },
+  { ticker: 'V', name: 'Visa', sector: '金融服務', basePrice: 312.5, baseVolume: 6_800_000 },
+  { ticker: 'BAC', name: '美國銀行', sector: '金融服務', basePrice: 44.5, baseVolume: 38_000_000 },
+  // 醫療保健 (3 檔)
+  { ticker: 'LLY', name: '禮來', sector: '醫療保健', basePrice: 825.0, baseVolume: 3_600_000 },
+  { ticker: 'UNH', name: '聯合健康', sector: '醫療保健', basePrice: 518.0, baseVolume: 4_100_000 },
+  { ticker: 'JNJ', name: '嬌生', sector: '醫療保健', basePrice: 156.0, baseVolume: 7_800_000 },
+  // 民生消費 (3 檔)
+  { ticker: 'COST', name: '好市多', sector: '民生消費', basePrice: 942.0, baseVolume: 2_100_000 },
+  { ticker: 'WMT', name: '沃爾瑪', sector: '民生消費', basePrice: 91.5, baseVolume: 18_000_000 },
+  { ticker: 'KO', name: '可口可樂', sector: '民生消費', basePrice: 63.4, baseVolume: 14_500_000 },
+];
+
+export interface MarketPanel {
   days: number;
   assets: number;
+  dates: string[];
   close: number[][];
   vwap: number[][];
   vol: number[][];
@@ -77,11 +109,25 @@ interface MarketPanel {
   nextRet: number[][];
 }
 
-// Deterministic synthetic cross-sectional market panel with realistic mean-reversion,
-// volume-price divergence, and momentum-volatility interactions.
+function generateTradingDates(count: number): string[] {
+  const dates: string[] = [];
+  const cur = new Date(Date.UTC(2025, 0, 2));
+  while (dates.length < count) {
+    const day = cur.getUTCDay();
+    if (day !== 0 && day !== 6) {
+      dates.push(cur.toISOString().slice(0, 10));
+    }
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return dates;
+}
+
+// Deterministic synthetic cross-sectional market panel calibrated to real US equity tickers
+// with mean-reversion, volume-price divergence, and momentum-volatility interactions.
 const MARKET_PANEL: MarketPanel = (() => {
   const days = 42;
-  const assets = 15;
+  const assets = ASSET_UNIVERSE.length;
+  const dates = generateTradingDates(days);
   let seed = 20261210;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -93,9 +139,15 @@ const MARKET_PANEL: MarketPanel = (() => {
     return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
   };
 
-  const close: number[][] = Array.from({ length: days }, () => Array(assets).fill(100));
-  const vwap: number[][] = Array.from({ length: days }, () => Array(assets).fill(100));
-  const vol: number[][] = Array.from({ length: days }, () => Array(assets).fill(1e6));
+  const close: number[][] = Array.from({ length: days }, (_, t) =>
+    ASSET_UNIVERSE.map((m) => (t === 0 ? m.basePrice : 100))
+  );
+  const vwap: number[][] = Array.from({ length: days }, (_, t) =>
+    ASSET_UNIVERSE.map((m) => (t === 0 ? m.basePrice : 100))
+  );
+  const vol: number[][] = Array.from({ length: days }, () =>
+    ASSET_UNIVERSE.map((m) => m.baseVolume)
+  );
   const ret: number[][] = Array.from({ length: days }, () => Array(assets).fill(0));
   const nextRet: number[][] = Array.from({ length: days }, () => Array(assets).fill(0));
 
@@ -115,8 +167,8 @@ const MARKET_PANEL: MarketPanel = (() => {
       close[t][a] = prevClose * (1 + r);
       vwap[t][a] = prevClose * (1 + r * (0.45 + rand() * 0.35));
       vol[t][a] = Math.max(
-        1000,
-        1_000_000 * (1 + 14 * Math.abs(r) + 0.4 * randn())
+        10_000,
+        ASSET_UNIVERSE[a].baseVolume * (1 + 14 * Math.abs(r) + 0.4 * randn())
       );
     }
   }
@@ -146,8 +198,12 @@ const MARKET_PANEL: MarketPanel = (() => {
     }
   }
 
-  return { days, assets, close, vwap, vol, ret, nextRet };
+  return { days, assets, dates, close, vwap, vol, ret, nextRet };
 })();
+
+export function getMarketPanel(): MarketPanel {
+  return MARKET_PANEL;
+}
 
 function pearsonCorr(xs: number[], ys: number[]): number {
   const n = xs.length;
@@ -379,6 +435,112 @@ export function backtestFactorRpn(rpn: string[]): FactorMetrics {
     quantiles: quantiles.map((q) => Number(q.toFixed(3))),
     equityCurve,
   };
+}
+
+export interface FactorSignalPanel {
+  startDayIndex: number;
+  dates: string[];
+  close: number[][];
+  vwap: number[][];
+  ma5: number[][];
+  vol: number[][];
+  scores: number[][];
+  zScores: number[][];
+  ranks: number[][]; // 1 = highest factor score (Q5 top), assets = lowest (Q1 bottom)
+  buckets: number[][]; // 5 = Q5 (Long), 1 = Q1 (Short)
+  nextRetPct: number[][];
+}
+
+export function buildSignalPanelFromMatrix(
+  rawScoreRows: number[][]
+): FactorSignalPanel {
+  const { days, assets, dates, close, vwap, vol, nextRet } = MARKET_PANEL;
+  const startDayIndex = 6;
+  const evalDays = days - 1 - startDayIndex;
+  const bucketSize = Math.max(1, Math.floor(assets / 5));
+
+  const outDates: string[] = [];
+  const outClose: number[][] = [];
+  const outVwap: number[][] = [];
+  const outMa5: number[][] = [];
+  const outVol: number[][] = [];
+  const outScores: number[][] = [];
+  const outZScores: number[][] = [];
+  const outRanks: number[][] = [];
+  const outBuckets: number[][] = [];
+  const outNextRetPct: number[][] = [];
+
+  for (let offset = 0; offset < evalDays; offset++) {
+    const t = startDayIndex + offset;
+    const rawRow = rawScoreRows[offset] ?? Array(assets).fill(0);
+    const cleanRow = rawRow.map((v) => (Number.isFinite(v) ? v : 0));
+
+    const mean = cleanRow.reduce((s, v) => s + v, 0) / Math.max(1, assets);
+    const variance =
+      cleanRow.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, assets);
+    const std = Math.sqrt(variance);
+    const zRow =
+      std > 1e-8
+        ? cleanRow.map((v) => Number(Math.max(-3, Math.min(3, (v - mean) / std)).toFixed(3)))
+        : cleanRow.map(() => 0);
+
+    // Sort descending so rank 1 = highest score (Q5 Long)
+    const orderDesc = cleanRow
+      .map((val, idx) => ({ val, idx }))
+      .sort((a, b) => b.val - a.val);
+    const ranksRow = Array(assets).fill(1);
+    const bucketsRow = Array(assets).fill(3);
+    for (let pos = 0; pos < orderDesc.length; pos++) {
+      const a = orderDesc[pos].idx;
+      ranksRow[a] = pos + 1;
+      // Top bucketSize -> Q5 (5), bottom bucketSize -> Q1 (1)
+      const ascPos = assets - 1 - pos;
+      const bucket = Math.min(5, Math.max(1, Math.floor(ascPos / bucketSize) + 1));
+      bucketsRow[a] = bucket;
+    }
+
+    const ma5Row = Array.from({ length: assets }, (_, a) => {
+      let sum = 0;
+      for (let k = t - 4; k <= t; k++) sum += close[k][a];
+      return Number((sum / 5).toFixed(2));
+    });
+
+    outDates.push(dates[t]);
+    outClose.push(close[t].map((v) => Number(v.toFixed(2))));
+    outVwap.push(vwap[t].map((v) => Number(v.toFixed(2))));
+    outMa5.push(ma5Row);
+    outVol.push(vol[t].map((v) => Math.round(v)));
+    outScores.push(cleanRow.map((v) => Number(v.toFixed(4))));
+    outZScores.push(zRow);
+    outRanks.push(ranksRow);
+    outBuckets.push(bucketsRow);
+    outNextRetPct.push(nextRet[t].map((v) => Number((v * 100).toFixed(2))));
+  }
+
+  return {
+    startDayIndex,
+    dates: outDates,
+    close: outClose,
+    vwap: outVwap,
+    ma5: outMa5,
+    vol: outVol,
+    scores: outScores,
+    zScores: outZScores,
+    ranks: outRanks,
+    buckets: outBuckets,
+    nextRetPct: outNextRetPct,
+  };
+}
+
+export function evaluateFactorSignalPanel(rpn: string[]): FactorSignalPanel {
+  const mat = evaluateRpnMatrix(rpn);
+  const { days, assets } = MARKET_PANEL;
+  const startDayIndex = 6;
+  const rows: number[][] = [];
+  for (let t = startDayIndex; t < days - 1; t++) {
+    rows.push(mat ? mat[t] : Array(assets).fill(0));
+  }
+  return buildSignalPanelFromMatrix(rows);
 }
 
 export function getValidNextTokens(

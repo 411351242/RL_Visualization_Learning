@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  ASSET_UNIVERSE,
   backtestFactorRpn,
   computeCombinedPoolMetrics,
   createInitialFactorMiningState,
+  evaluateFactorSignalPanel,
   getPolicyDistribution,
   rpnToInfix,
   runFactorMiningEpisodes,
@@ -21,6 +23,27 @@ test('backtestFactorRpn computes cross-sectional IC, RankIC, 5 quantiles, and eq
   assert.ok(res.equityCurve.length > 10);
   assert.ok(Math.abs(res.rankIc) > 0.05);
   assert.ok(res.turnover >= 0 && res.turnover <= 1);
+});
+
+test('evaluateFactorSignalPanel generates 35-day cross-sectional signals across 15 real tickers', () => {
+  assert.equal(ASSET_UNIVERSE.length, 15);
+  assert.equal(ASSET_UNIVERSE[0].ticker, 'NVDA');
+  const sectorCounts = new Map<string, number>();
+  for (const asset of ASSET_UNIVERSE) {
+    sectorCounts.set(asset.sector, (sectorCounts.get(asset.sector) ?? 0) + 1);
+  }
+  assert.equal(sectorCounts.size, 5);
+  for (const [sector, count] of sectorCounts.entries()) {
+    assert.ok(count <= 3, `Expected at most 3 assets in ${sector}, got ${count}`);
+  }
+  const panel = evaluateFactorSignalPanel(['vwap', 'close', 'sub', 'vwap', 'div', 'cs_rank']);
+  assert.equal(panel.dates.length, 35);
+  assert.equal(panel.close[0].length, 15);
+  assert.equal(panel.ranks[0].length, 15);
+  const rankSet = new Set(panel.ranks[0]);
+  assert.equal(rankSet.size, 15);
+  assert.ok(panel.buckets[0].includes(5));
+  assert.ok(panel.buckets[0].includes(1));
 });
 
 test('getPolicyDistribution masks invalid arity transitions at empty stack', () => {

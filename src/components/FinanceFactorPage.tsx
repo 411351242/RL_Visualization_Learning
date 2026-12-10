@@ -7,11 +7,21 @@ import {
   RewardObjective,
   computeCombinedPoolMetrics,
   createInitialFactorMiningState,
+  evaluateFactorSignalPanel,
   getPolicyDistribution,
   rpnToInfix,
   runFactorMiningEpisodes,
   stepFactorMining,
 } from '../rl/factorMining';
+import { DlFinanceFactorPanel } from './DlFinanceFactorPanel';
+import { FactorPlainSummary } from './FactorPlainSummary';
+import { InstrumentReferenceVisualizer } from './InstrumentReferenceVisualizer';
+
+export type FinanceMethod = 'rl' | 'dl';
+
+interface FinanceFactorPageProps {
+  method?: FinanceMethod;
+}
 
 type MdpAspect = 'state' | 'action' | 'env' | 'reward';
 
@@ -143,12 +153,15 @@ function layoutAstTree(root: AstNode | null): PositionedNode[] {
   return result;
 }
 
-export function FinanceFactorPage() {
+export function FinanceFactorPage({ method = 'rl' }: FinanceFactorPageProps) {
+
   const [mining, setMining] = useState<FactorMiningState>(() =>
     createInitialFactorMiningState()
   );
   const [mdpAspect, setMdpAspect] = useState<MdpAspect>('state');
   const [isAutoMining, setIsAutoMining] = useState(false);
+  const [selectedAssetIdx, setSelectedAssetIdx] = useState(0);
+  const [activeDayOffset, setActiveDayOffset] = useState(34);
 
   const selectedFactor: DiscoveredFactor = useMemo(() => {
     return (
@@ -176,6 +189,11 @@ export function FinanceFactorPage() {
   const poolSummary = useMemo(
     () => computeCombinedPoolMetrics(mining.discovered),
     [mining.discovered]
+  );
+
+  const signalPanel = useMemo(
+    () => evaluateFactorSignalPanel(selectedFactor.rpn),
+    [selectedFactor.rpn]
   );
 
   useEffect(() => {
@@ -261,6 +279,22 @@ export function FinanceFactorPage() {
 
   return (
     <div data-testid="finance-alpha-page" className="space-y-3">
+      {method === 'dl' ? (
+        <DlFinanceFactorPanel />
+      ) : (
+      <>
+      {/* Plain-Language Easy-to-Read Verdict Summary */}
+      <FactorPlainSummary
+        method="rl"
+        metrics={selectedFactor.metrics}
+        signalPanel={signalPanel}
+        selectedAssetIdx={selectedAssetIdx}
+        activeDayOffset={activeDayOffset}
+        onSelectAssetIdx={setSelectedAssetIdx}
+        rpn={selectedFactor.rpn}
+        formula={selectedFactor.formula}
+      />
+
       {/* Row 1: 3-Column Core Architecture (Principles + Interactive Sandbox + Backtest Verification) */}
       <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
         {/* Col 1: RL Factor Mining Principle & AST Structure */}
@@ -619,24 +653,24 @@ export function FinanceFactorPage() {
                 <span>單調性檢驗 Q1 → Q5</span>
               </div>
               <svg
-                viewBox="0 0 300 92"
+                viewBox="0 0 300 102"
                 className="mt-1 block h-auto w-full"
                 role="img"
                 aria-label="五分位收益長條圖"
               >
                 <line
                   x1="12"
-                  y1="46"
+                  y1="44"
                   x2="288"
-                  y2="46"
+                  y2="44"
                   className="stroke-slate-300 dark:stroke-slate-700"
                   strokeWidth="1"
                 />
                 {selectedFactor.metrics.quantiles.map((val, idx) => {
                   const barW = 36;
                   const x = 24 + idx * 54;
-                  const h = Math.max(3, (Math.abs(val) / maxAbsQuantile) * 30);
-                  const y = val >= 0 ? 46 - h : 46;
+                  const h = Math.max(3, (Math.abs(val) / maxAbsQuantile) * 26);
+                  const y = val >= 0 ? 44 - h : 44;
                   const fillClass =
                     val >= 0
                       ? 'fill-emerald-500 dark:fill-emerald-400'
@@ -653,7 +687,7 @@ export function FinanceFactorPage() {
                       />
                       <text
                         x={x + barW / 2}
-                        y={val >= 0 ? y - 3 : y + h + 9}
+                        y={val >= 0 ? y - 4 : y + h + 10}
                         textAnchor="middle"
                         className="fill-slate-700 font-mono text-[8.5px] dark:fill-slate-300"
                       >
@@ -662,7 +696,7 @@ export function FinanceFactorPage() {
                       </text>
                       <text
                         x={x + barW / 2}
-                        y="88"
+                        y="96"
                         textAnchor="middle"
                         className="fill-slate-500 font-mono text-[9px] dark:fill-slate-400"
                       >
@@ -707,7 +741,18 @@ export function FinanceFactorPage() {
         </section>
       </div>
 
-      {/* Row 2: Factor Pool Synergy + Comparison with Traditional Methods */}
+      {/* Row 2: Real Financial Instrument Reference & Cross-Sectional Signal Visualization */}
+      <InstrumentReferenceVisualizer
+        method="rl"
+        signalPanel={signalPanel}
+        factorLabel={selectedFactor.formula}
+        selectedAssetIdx={selectedAssetIdx}
+        onSelectAssetIdx={setSelectedAssetIdx}
+        activeDayOffset={activeDayOffset}
+        onSelectDayOffset={setActiveDayOffset}
+      />
+
+      {/* Row 3: Factor Pool Synergy + Comparison with Traditional Methods */}
       <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
         {/* AlphaPool Table */}
         <section
@@ -844,6 +889,8 @@ export function FinanceFactorPage() {
           </div>
         </section>
       </div>
+      </>
+      )}
     </div>
   );
 }
